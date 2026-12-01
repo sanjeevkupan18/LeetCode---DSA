@@ -5,51 +5,78 @@ class Solution {
             return head;
         }
 
-        ListNode mid = getMid(head);
+        int length = 0;
+        ListNode curr = head;
 
-        ListNode right = mid.next;
-        mid.next = null;
-
-        ListNode leftSorted = sortList(head);
-        ListNode rightSorted = sortList(right);
-
-        return merge(leftSorted, rightSorted);
-    }
-
-    private ListNode getMid(ListNode head) {
-        ListNode slow = head;
-        ListNode fast = head.next;
-
-        while (fast != null && fast.next != null) {
-            slow = slow.next;
-            fast = fast.next.next;
+        while (curr != null) {
+            length++;
+            curr = curr.next;
         }
 
-        return slow;
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+
+        for (int size = 1; size < length; size *= 2) {
+
+            ListNode prev = dummy;
+            curr = dummy.next;
+
+            while (curr != null) {
+
+                ListNode left = curr;
+                ListNode right = split(left, size);
+                curr = split(right, size);
+
+                prev = merge(left, right, prev);
+            }
+        }
+
+        return dummy.next;
     }
 
-    private ListNode merge(ListNode l1, ListNode l2) {
-        ListNode dummy = new ListNode(0);
-        ListNode curr = dummy;
+    private ListNode split(ListNode head, int size) {
+        if (head == null) {
+            return null;
+        }
 
-        while (l1 != null && l2 != null) {
-            if (l1.val <= l2.val) {
-                curr.next = l1;
-                l1 = l1.next;
+        for (int i = 1; head.next != null && i < size; i++) {
+            head = head.next;
+        }
+
+        ListNode second = head.next;
+        head.next = null;
+
+        return second;
+    }
+
+    private ListNode merge(ListNode left, ListNode right,
+                           ListNode prev) {
+
+        ListNode curr = prev;
+
+        while (left != null && right != null) {
+
+            if (left.val <= right.val) {
+                curr.next = left;
+                left = left.next;
             } else {
-                curr.next = l2;
-                l2 = l2.next;
+                curr.next = right;
+                right = right.next;
             }
 
             curr = curr.next;
         }
 
-        if (l1 != null) {
-            curr.next = l1;
+        if (left != null) {
+            curr.next = left;
         } else {
-            curr.next = l2;
+            curr.next = right;
         }
 
-        return dummy.next;
+        while (curr.next != null) {
+            curr = curr.next;
+        }
+
+        return curr;
     }
 }
